@@ -4,8 +4,6 @@ from sklearn.metrics import root_mean_squared_error, mean_absolute_error
 from Dataloader2 import Data 
 from sklearn.linear_model import Ridge
 
-
-
 np.random.seed(1)
 seq_length = 20
 future_pred = 1
@@ -28,8 +26,33 @@ y_train = d.y_train.ravel()
 y_val   = d.y_val.ravel()
 y_test  = d.y_test.ravel()
 
+
+#Finding the best lambda val
+lambdas = np.logspace(-4, 1, 6)
+rmse_vals = []
+
+
+best_lamb = None
+best_rmse = np.inf
+
+for lam in lambdas:
+    model = Ridge(alpha=lam)
+    model.fit(X_train, y_train)
+    
+    val_pred = model.predict(X_val)
+    rmse = root_mean_squared_error(y_val, val_pred)
+    print(rmse)
+    rmse_vals.append(rmse)
+    
+    if rmse < best_rmse:
+        best_rmse = rmse
+        best_lamb = lam
+
+
+
+
 #Ridge Regression
-ridge  = Ridge(alpha =0.001)
+ridge  = Ridge(alpha =best_lamb)
 ridge.fit(X_train, y_train)
 y_pred = ridge.predict(X_test)
 
@@ -45,32 +68,33 @@ print(f"RMSE: {rmse:.4f}")
 print(f"MAE:  {mae:.4f}")
 print(f"Real RMSE: {rmse_real:.4f}")
 
-d.plotPrediction(savepath=None, xlabel="Date", ylabel="Netflix Close Price",y_test_pred=y_pred.reshape(-1, 1),testVal = "test")
+d.plotPrediction(savepath="Regression.pdf", xlabel="Date", ylabel="Netflix Close Price",y_test_pred=y_pred.reshape(-1, 1),testVal = "test")
 
 
 
+#Plott lambdas
+plt.rcParams.update({
+    "font.family": "serif",
+    "font.size": 10,
+    "axes.labelsize": 10,
+    "legend.fontsize": 9,
+    "xtick.labelsize": 9,
+    "ytick.labelsize": 9,
+})
 
-lambdas = [1e-4, 1e-3, 1e-2, 1e-1, 1, 10]
-rmse_vals = []
+COLUMNWIDTH_PT = 246.0
+INCHES_PER_PT = 1 / 72.27
+FIG_WIDTH = COLUMNWIDTH_PT * INCHES_PER_PT
+FIG_HEIGHT = FIG_WIDTH * 0.6
 
+fig, ax = plt.subplots(figsize=(FIG_WIDTH, FIG_HEIGHT))
 
-best_lamb = None
-best_rmse = float("inf")
+ax.plot(lambdas, rmse_vals, marker="o")
+ax.set_xscale("log")
+ax.set_xlabel(r"$\lambda$")
+ax.set_ylabel("RMSE")
+ax.axvline(best_lamb, linestyle="--", linewidth=1, label="Best λ")
 
-for l in lambdas:
-    model = Ridge(alpha=l)
-    model.fit(X_train, y_train)
-    
-    val_pred = model.predict(X_val)
-    rmse = root_mean_squared_error(y_val, val_pred)
-    print(rmse)
-    rmse_vals.append(rmse)
-    
-    if rmse < best_rmse:
-        best_rmse = rmse
-        best_lamb = l
-
-print("Best lambda:", best_lamb)
-plt.xscale("log")
-plt.plot(lambdas, rmse_vals)
+fig.tight_layout()
+plt.savefig("lamdavals.pdf")
 plt.show()

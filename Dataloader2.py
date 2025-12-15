@@ -239,6 +239,8 @@ class Data:
 
         axes.set_ylabel(ylabel)
         axes.set_xlabel(xlabel)
+        if savepath:
+            plt.savefig(savepath)
 
         plt.tight_layout()
         plt.legend()
