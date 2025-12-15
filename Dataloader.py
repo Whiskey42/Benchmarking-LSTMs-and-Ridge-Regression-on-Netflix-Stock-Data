@@ -1,6 +1,6 @@
 import numpy as np
 import pandas as pd
-import regex as re
+import re
 import datetime
 import matplotlib as mpl
 import matplotlib.pyplot as plt
