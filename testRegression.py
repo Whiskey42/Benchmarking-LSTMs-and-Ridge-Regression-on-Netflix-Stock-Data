@@ -29,23 +29,25 @@ y_val   = d.y_val.ravel()
 y_test  = d.y_test.ravel()
 
 #Ridge Regression
-ridge  = Ridge(alpha =1)
+ridge  = Ridge(alpha =0.001)
 ridge.fit(X_train, y_train)
 y_pred = ridge.predict(X_test)
 
-rmse = root_mean_squared_error(y_test, y_pred)
-mae  = mean_absolute_error(y_test, y_pred)
 
 y_pred_real = d.recoverY(y_pred)
 y_test_real = d.recoverY(y_test)
 
 rmse_real = root_mean_squared_error(y_test_real, y_pred_real)
+rmse = root_mean_squared_error(y_test, y_pred)
+mae  = mean_absolute_error(y_test, y_pred)
 
 print(f"RMSE: {rmse:.4f}")
 print(f"MAE:  {mae:.4f}")
 print(f"Real RMSE: {rmse_real:.4f}")
 
 d.plotPrediction(savepath=None, xlabel="Date", ylabel="Netflix Close Price",y_test_pred=y_pred.reshape(-1, 1),testVal = "test")
+
+
 
 
 lambdas = [1e-4, 1e-3, 1e-2, 1e-1, 1, 10]
