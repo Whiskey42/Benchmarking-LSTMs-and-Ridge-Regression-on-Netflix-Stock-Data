@@ -1,7 +1,9 @@
 import numpy as np
+import matplotlib.pyplot as plt
 from sklearn.metrics import root_mean_squared_error, mean_absolute_error
 from Dataloader2 import Data 
 from sklearn.linear_model import Ridge
+
 
 
 np.random.seed(1)
@@ -44,3 +46,29 @@ print(f"MAE:  {mae:.4f}")
 print(f"Real RMSE: {rmse_real:.4f}")
 
 d.plotPrediction(savepath=None, xlabel="Date", ylabel="Netflix Close Price",y_test_pred=y_pred.reshape(-1, 1),testVal = "test")
+
+
+lambdas = [1e-4, 1e-3, 1e-2, 1e-1, 1, 10]
+rmse_vals = []
+
+
+best_lamb = None
+best_rmse = float("inf")
+
+for l in lambdas:
+    model = Ridge(alpha=l)
+    model.fit(X_train, y_train)
+    
+    val_pred = model.predict(X_val)
+    rmse = root_mean_squared_error(y_val, val_pred)
+    print(rmse)
+    rmse_vals.append(rmse)
+    
+    if rmse < best_rmse:
+        best_rmse = rmse
+        best_lamb = l
+
+print("Best lambda:", best_lamb)
+plt.xscale("log")
+plt.plot(lambdas, rmse_vals)
+plt.show()
