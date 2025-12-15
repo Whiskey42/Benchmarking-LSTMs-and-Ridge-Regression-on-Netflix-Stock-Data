@@ -1,63 +1,6 @@
-import matplotlib as mpl
 import numpy as np
-import matplotlib.pyplot as plt
 from sklearn.metrics import mean_squared_error
-import tensorflow as tf
 import numpy as np
-import os
-
-from Dataloader2 import Data 
-
-
-
-def createHeatMap(filename, rmse_matrix, xTicks, yTicks):
-    mpl.rcParams.update({
-        "font.family": "serif",    # match LaTeX document
-        "font.size": 10,           # document font size
-        "axes.labelsize": 10,
-        "legend.fontsize": 10,
-        "xtick.labelsize": 10,
-        "ytick.labelsize": 10,
-    })
-
-    COLUMNWIDTH_PT = 246.0           # LaTeX \columnwidth
-    INCHES_PER_PT = 1/72.27
-    FIG_WIDTH = COLUMNWIDTH_PT * INCHES_PER_PT
-    FIG_HEIGHT = FIG_WIDTH * 0.6      # adjust aspect ratio
-    STANDARD_LINEWIDTH = 1.5
-
-    fig, axes = plt.subplots(1, 1, figsize=(FIG_WIDTH, 1.3*FIG_HEIGHT))
-
-    axes.imshow(rmse_matrix)
-
-    # MSE plot
-    im0 = axes.imshow(rmse_matrix, aspect='auto', cmap='viridis', origin='lower')
-    axes.set_xticks(np.arange(len(xTicks)))
-    axes.set_xticklabels(xTicks, rotation=45, ha='right')
-    axes.set_yticks(np.arange(len(yTicks)))
-    axes.set_yticklabels(yTicks)
-    axes.set_ylabel("Activation func. layer 1  ")
-    axes.set_xlabel("Activation func. layer 2  ")
-
-
-    # Add values inside each cell
-    for i in range(rmse_matrix.shape[0]):
-        for j in range(rmse_matrix.shape[1]):
-            axes.text(j, i, f"{rmse_matrix[i, j]:.3f}",
-                      ha='center', va='center',
-                      color='black' if rmse_matrix[i, j] >0.95 else 'white',
-                      fontsize=8)
-
-    # Colorbar
-    cbar0 = fig.colorbar(im0, ax=axes, fraction=0.046, pad=0.04)
-    ticks = np.linspace(rmse_matrix.min(), rmse_matrix.max(), num=4)
-    cbar0.set_ticks(ticks)
-    cbar0.set_ticklabels([f"{t:.3f}" for t in ticks]) 
-
-    plt.tight_layout()
-    #fig.savefig(filename+".pdf", dpi=300, bbox_inches='tight', format='pdf')
-    plt.show()
-    plt.close(fig)
 
 
 def evaluate_performance(y_true, y_pred, step_index=0):
@@ -85,43 +28,5 @@ def read_path(filename):
     except ValueError:
         print("Error") # Skip files that don't match the naming convention
 
-    config = [int(x) for x in config_part.split("_")]
+    config = [int(x) for x in config_part.split(".")[0].split("_")]
     return config
-       
-        
-
-
-# --- Configuration ---
-np.random.seed(1)
-tf.random.set_seed(1)
-
-window_sizes = [20, 60, 100, 140, 180]
-prediction_lengths = [5, 20, 35, 50]
-
-rmse_matrix = np.full((len(window_sizes), len(prediction_lengths)), np.nan)
-
-model_dir = "models/test_window_size"
-
-# Load a model
-for filename in os.listdir(model_dir):
-    model = tf.keras.models.load_model(os.path.join(model_dir, filename)) 
-
-    params = read_path(filename)
-
-    d = Data(params[0], params[1], False)
-    d.loadCSV("data/netflix.csv")
-    d.pickXYcolumn("Date", "Close/Last") 
-    d.train_test_val_split(0.2, 0.1)   
-
-    preds = model.predict(d.x_test)
-
-    # Add the model to the correspoding place in the matrix
-    xindex = window_sizes.index(params[0])
-    yindex = prediction_lengths.index(params[1])
-    rmse_matrix[xindex, yindex] = evaluate_performance(d.y_test, preds, step_index=4)
-
-
-createHeatMap("file", rmse_matrix, window_sizes, prediction_lengths)
-
-baseline_rmse = np.sqrt(mean_squared_error(d.y_test[1:], d.y_test[:-1])) 
-print("The baseline RMSE is: ", baseline_rmse)

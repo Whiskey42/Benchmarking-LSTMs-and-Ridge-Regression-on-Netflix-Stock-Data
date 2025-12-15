@@ -1,7 +1,7 @@
 import numpy as np
 import tensorflow as tf
 
-from Dataloader2 import Data
+from Dataloader import Data
 from testWindowSizeModels import read_path 
 
 def run_free_simulation(model, d, steps=100):

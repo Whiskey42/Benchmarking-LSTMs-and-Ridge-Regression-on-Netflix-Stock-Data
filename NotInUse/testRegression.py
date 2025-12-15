@@ -1,7 +1,7 @@
 import numpy as np
 import matplotlib.pyplot as plt
 from sklearn.metrics import root_mean_squared_error, mean_absolute_error
-from Dataloader2 import Data 
+from Dataloader import Data 
 from sklearn.linear_model import Ridge
 
 

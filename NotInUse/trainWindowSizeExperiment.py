@@ -2,7 +2,7 @@ import tensorflow as tf
 from keras.layers import LSTM, Dense, Dropout
 import numpy as np
 
-from Dataloader2 import Data 
+from Dataloader import Data 
 
 # --- Configuration ---
 np.random.seed(1)
@@ -10,7 +10,7 @@ tf.random.set_seed(1)
 
 useDiffs = False
 
-prediction_length = 5  # Predict next 1 days
+prediction_length = 5  # Predict next 5 days
 
 
 window_sizes = [20, 60, 100, 140, 180]
@@ -43,8 +43,8 @@ for seq_length in window_sizes:
         )
 
         savepath = "models/test_window_size/"
-        savepath += f"50_50_20_model"
-        savepath += f"model_{seq_length}_{prediction_length}.keras"
+        savepath += f"50_50_20_model_"
+        savepath += f"{seq_length}_{prediction_length}.keras"
         model.save(savepath)
 
         print("Model saved to: ", savepath)

@@ -2,7 +2,7 @@ import tensorflow as tf
 from keras.layers import LSTM, Dense, Dropout
 import numpy as np
 
-from Dataloader2 import Data 
+from Dataloader import Data 
 
 # --- Configuration ---
 np.random.seed(1)
