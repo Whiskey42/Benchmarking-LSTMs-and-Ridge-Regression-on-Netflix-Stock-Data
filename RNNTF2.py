@@ -59,11 +59,11 @@ model.save('models/50_50_25_model_20_5.keras')
 print("\nGenerating predictions...")
 preds = model.predict(d.x_test)
 
-#run_free_simulation(model, d, steps=150)
+run_free_simulation(model, d, steps=150)
 
 if not useDiffs:
     evaluate_performance(d.y_test, preds, step_index=4)
 else:
     evaluate_diff_performance(d.y_test, preds, step_index=4)
 
-d.plotPrediction2("prediction_plot.png", "Date", "Price Change ($)", preds, testVal="test")
+d.plotPrediction2("prediction_plot.png", "Date", "Price ($)", preds, testVal="test")
