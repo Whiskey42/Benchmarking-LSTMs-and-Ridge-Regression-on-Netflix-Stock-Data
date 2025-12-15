@@ -177,27 +177,71 @@ class Data:
         axes.plot(x, self.recoverY(prediction_to_plot), label=f"Prediction")
         axes.plot(x, self.recoverY(actual), label="Actual")
 
-        # x = []
-        # actual = []
-        # i = 0
-        # if testVal == "test":
-        #     x = self.recoverX(self.dates_test[:len(y_test_pred)])
-        #     for i in range(0, len(y_test_pred), self.seq_length):
-        #         actual.extend(self.y_test[i]) 
-        # elif testVal == "val":
-        #     x = self.recoverX(self.dates_val[:len(y_test_pred)])
-        #     for i in range(0, len(y_test_pred), self.seq_length):
-        #         actual.extend(self.y_val[i]) 
-
-        # axes.plot(self.recoverX(self.dates_test[:len(y_test_pred)]), self.recoverY(y_test_pred), label="Prediction")
-        # axes.plot(self.recoverX(self.dates_test[:len(y_test_pred)]), self.recoverY(actual), label="Actual")
-
         axes.set_ylabel(ylabel)
         axes.set_xlabel(xlabel)
 
         plt.tight_layout()
         plt.legend()
         #fig.savefig(savepath, dpi=300, bbox_inches='tight', format='pdf')
+        plt.show()
+        plt.close(fig)
+
+    def plotPrediction2(self, savepath, xlabel, ylabel, y_test_pred, testVal="test", specific_step=None):
+        mpl.rcParams.update({
+            "font.family": "serif", 
+            "font.size": 10,
+            "axes.labelsize": 10,
+            "legend.fontsize": 10,
+            "xtick.labelsize": 10,
+            "ytick.labelsize": 10,
+        })
+
+        COLUMNWIDTH_PT = 246.0
+        INCHES_PER_PT = 1/72.27
+        FIG_WIDTH = COLUMNWIDTH_PT * INCHES_PER_PT
+        FIG_HEIGHT = FIG_WIDTH * 0.6
+        
+        fig, axes = plt.subplots(1, 1, figsize=(FIG_WIDTH, FIG_HEIGHT))
+
+        # --- LOGIC UPDATE ---
+        # If the user provides a specific step (e.g. 0), use it. 
+        # Otherwise, default to the last step (prediction_length - 1)
+        if specific_step is not None:
+            step_idx = specific_step
+        else:
+            step_idx = self.future_pred - 1 
+
+        if testVal == "test":
+            num_samples = len(y_test_pred)
+            x = self.recoverX(self.dates_test[:num_samples])
+            # Slice the column corresponding to the step we are comparing against
+            actual = self.y_test[:num_samples, step_idx]
+            
+        elif testVal == "val":
+            num_samples = len(y_test_pred)
+            x = self.recoverX(self.dates_val[:num_samples])
+            actual = self.y_val[:num_samples, step_idx]
+
+        # Handle 1D (Free Run) vs 2D (Standard) predictions
+        if y_test_pred.ndim > 1:
+            prediction_to_plot = y_test_pred[:, step_idx]
+        else:
+            prediction_to_plot = y_test_pred
+
+        # Compute the naive model
+        naiveModel = np.roll(actual, self.future_pred)
+        naiveModel[:self.future_pred] = actual[:self.future_pred]
+
+        # Plot
+        axes.plot(x, self.recoverY(prediction_to_plot), label="Prediction")
+        axes.plot(x, self.recoverY(actual), label="Actual")
+        axes.plot(x, self.recoverY(np.array(naiveModel)), label="Naive")
+
+        axes.set_ylabel(ylabel)
+        axes.set_xlabel(xlabel)
+
+        plt.tight_layout()
+        plt.legend()
         plt.show()
         plt.close(fig)
 
@@ -225,6 +269,19 @@ class Data:
 
         axes.set_ylabel(ylabel)
         axes.set_xlabel(xlabel)
+
+        import matplotlib.dates as mdates
+        
+        # 1. Use a Date Locator: Ensures ticks land on actual dates
+        locator = mdates.AutoDateLocator()
+        
+        # 2. Limit the number of ticks displayed (e.g., maximum of 10 ticks)
+        # We use MaxNLocator which finds a nice spacing for the labels.
+        # MaxNLocator(10) tries to ensure there are no more than 10 ticks.
+        axes.xaxis.set_major_locator(mdates.AutoDateLocator(maxticks=10))
+
+        # 3. Format the dates nicely (e.g., 'Jan 2024')
+        axes.xaxis.set_major_formatter(mdates.DateFormatter('%Y'))
 
         plt.tight_layout()
         plt.legend()
