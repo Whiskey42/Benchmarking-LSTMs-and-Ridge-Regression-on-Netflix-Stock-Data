@@ -5,6 +5,7 @@ import datetime
 import matplotlib as mpl
 import matplotlib.pyplot as plt
 from sklearn.preprocessing import StandardScaler
+import matplotlib.dates as mdates
 
 class Data:
     def __init__(self, seq_length : int, future_pred : int, useDiffs : bool, normalize : bool = True):
@@ -180,9 +181,12 @@ class Data:
         axes.set_ylabel(ylabel)
         axes.set_xlabel(xlabel)
 
+        locator = mdates.AutoDateLocator()
+        axes.xaxis.set_major_locator(locator)
+        axes.xaxis.set_major_formatter(mdates.ConciseDateFormatter(locator))
         plt.tight_layout()
         plt.legend()
-        #fig.savefig(savepath, dpi=300, bbox_inches='tight', format='pdf')
+        fig.savefig(savepath, dpi=300, bbox_inches='tight', format='pdf')
         plt.show()
         plt.close(fig)
 
@@ -239,8 +243,7 @@ class Data:
 
         axes.set_ylabel(ylabel)
         axes.set_xlabel(xlabel)
-        if savepath:
-            plt.savefig(savepath)
+
 
         plt.tight_layout()
         plt.legend()
