@@ -2,7 +2,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 from sklearn.metrics import root_mean_squared_error, mean_absolute_error
 from Dataloader2 import Data 
-from sklearn.linear_model import Ridge
+from sklearn.linear_model import Ridge, LinearRegression
 
 np.random.seed(1)
 seq_length = 20
@@ -28,7 +28,7 @@ y_test  = d.y_test.ravel()
 
 
 #Finding the best lambda val
-lambdas = np.logspace(-4, 1, 6)
+lambdas = np.logspace(-20, 1, 6)
 rmse_vals = []
 
 
@@ -56,20 +56,51 @@ ridge  = Ridge(alpha =best_lamb)
 ridge.fit(X_train, y_train)
 y_pred = ridge.predict(X_test)
 
-
+#Recover real price scale
 y_pred_real = d.recoverY(y_pred)
 y_test_real = d.recoverY(y_test)
 
+#Metrics
 rmse_real = root_mean_squared_error(y_test_real, y_pred_real)
 rmse = root_mean_squared_error(y_test, y_pred)
 mae  = mean_absolute_error(y_test, y_pred)
 
+print("Ridge Results")
 print(f"RMSE: {rmse:.4f}")
 print(f"MAE:  {mae:.4f}")
 print(f"Real RMSE: {rmse_real:.4f}")
 
-d.plotPrediction(savepath="Regression.pdf", xlabel="Date", ylabel="Netflix Close Price",y_test_pred=y_pred.reshape(-1, 1),testVal = "test")
+d.plotPrediction(savepath="Ridge.pdf", xlabel="Date", ylabel="Netflix Close Price",y_test_pred=y_pred.reshape(-1, 1),testVal = "test")
 
+# Train OLS
+ols = LinearRegression()
+ols.fit(X_train, y_train)
+
+# Predict
+y_pred = ols.predict(X_test)
+
+# Recover real price scale
+y_pred_real = d.recoverY(y_pred)
+y_test_real = d.recoverY(y_test)
+
+# Metrics
+rmse_real = root_mean_squared_error(y_test_real, y_pred_real)
+rmse = root_mean_squared_error(y_test, y_pred)
+mae  = mean_absolute_error(y_test, y_pred)
+
+print("OLS Results")
+print(f"RMSE:      {rmse:.4f}")
+print(f"MAE:       {mae:.4f}")
+print(f"Real RMSE: {rmse_real:.4f}")
+
+# Plot
+d.plotPrediction(
+    savepath="OLS.pdf",
+    xlabel="Date",
+    ylabel="Netflix Close Price",
+    y_test_pred=y_pred.reshape(-1, 1),
+    testVal="test"
+)
 
 
 #Plott lambdas

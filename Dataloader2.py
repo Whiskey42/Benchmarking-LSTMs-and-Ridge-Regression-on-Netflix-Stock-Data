@@ -144,7 +144,7 @@ class Data:
 
         COLUMNWIDTH_PT = 246.0           # LaTeX \columnwidth
         INCHES_PER_PT = 1/72.27
-        FIG_WIDTH = COLUMNWIDTH_PT * INCHES_PER_PT
+        FIG_WIDTH = COLUMNWIDTH_PT * INCHES_PER_PT*1.1
         FIG_HEIGHT = FIG_WIDTH * 0.6      # adjust aspect ratio
         STANDARD_LINEWIDTH = 1.5
 
