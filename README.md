@@ -3,7 +3,7 @@
 
 ## Description
 
-This reporistory contains code to train and test RNN models with RNN for predicting stock prices in time series data. We do a parameter search to find the optimal model and test different approaches to predicting time series data.  
+This repository contains code to train and test LSTM models for predicting stock prices in time series data. We do a parameter search to find the optimal model and test different approaches to predicting time series data.  
 
 
 ## Table of Contents
@@ -75,7 +75,7 @@ Before installation, make sure you have:
 - **Avoid:** Leaving it outdated when major changes are made.
 ---
 
-### `----name-----`
+### `The Market Strikes Back: Benchmarking LSTMs and Ridge Regression on Netflix Stock Data.pdf`
 - **Purpose:** The written report based on this repository
 - **You can:** Read it for a detailed explanation of the implementation and findings
 - **Avoid:** Using the contents of this file without citing it properly
@@ -91,7 +91,7 @@ Before installation, make sure you have:
 ## Workflow
 1. Run one of the files `showcasingModel.ipynb` or `showcasingModelDiffs.ipynb` to see how to use the data loader class.
 2. Run the other notebooks to see Tensorflow implementations of LSTM networks and test different parameters.
-4. Upload your own dataset with the same format as `netflix.csv` and try to predict future values for your time series data.
+3. Upload your own dataset with the same format as `netflix.csv` and try to predict future values for your time series data.
 
 
 ## Authors
