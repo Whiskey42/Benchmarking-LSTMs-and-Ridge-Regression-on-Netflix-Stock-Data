@@ -48,21 +48,21 @@ Before installation, make sure you have:
 
 ---
 
-#### `experimentsNotebooks`
+#### `experimentsNotebooks/`
 - **Purpose:** Contains all `.ipynb` files with the code needed for creating the results.
 - **You can add:** New `.ipynb` files with further experiments.
 - **Avoid:** Removing files from this folder, as they are necessary for generating results.
 
 ---
 
-#### `models`
+#### `models/`
 - **Purpose:** Contains all `.keras` files, each being a Tensorflow model for an experiment. 
 - **You can add:** New `.keras` files by running further experiments.
 - **Avoid:** Removing files if you do not wish to re-run the training of the experiments.
 
 ---
 
-#### `results`
+#### `results/`
 - **Purpose:** Contains all `.pdf` files, each being one result. 
 - **You can add:** New `.pdf` files by running further experiments.
 - **Avoid:** Removing files if you do not wish to re-run the experiments.
