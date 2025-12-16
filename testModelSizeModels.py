@@ -1,6 +1,5 @@
 import numpy as np
 from sklearn.metrics import mean_squared_error
-import numpy as np
 
 def evaluate_performance(y_true, y_pred, step_index=0):
     """
