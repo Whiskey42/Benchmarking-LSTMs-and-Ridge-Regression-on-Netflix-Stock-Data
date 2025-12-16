@@ -14,7 +14,9 @@ class Data:
     The main class for loading, preprocessing and plotting the data
     """
 
-    def __init__(self, seq_length : int, future_pred : int, useDiffs : bool, normalize : bool = True, printInfo : bool = False):
+    def __init__(self, seq_length : int, future_pred : int, 
+                 useDiffs : bool, normalize : bool = True, 
+                 printInfo : bool = False):
         self.norm = normalize
         self.seq_length = seq_length
         self.future_pred = future_pred
@@ -272,6 +274,73 @@ class Data:
         # Fix x-ticks        
         axes.xaxis.set_major_locator(mdates.AutoDateLocator(maxticks=10))
         axes.xaxis.set_major_formatter(mdates.DateFormatter('%Y'))
+
+        # Plot and save
+        plt.tight_layout()
+        plt.legend()
+        fig.savefig(savepath, dpi=300, bbox_inches='tight', format='pdf')
+        plt.show()
+        plt.close(fig)
+
+    def plotNaive(self, savepath : str, xlabel : str, ylabel : str, 
+                       diffs : bool = False, testVal : str = "test",
+                       specific_step : int = None):
+        """
+        Plot predicted, actual and baseline graph against each other. 
+        """
+        mpl.rcParams.update({
+            "font.family": "serif", 
+            "font.size": 10,
+            "axes.labelsize": 10,
+            "legend.fontsize": 10,
+            "xtick.labelsize": 10,
+            "ytick.labelsize": 10,
+        })
+
+        COLUMNWIDTH_PT = 246.0
+        INCHES_PER_PT = 1/72.27
+        FIG_WIDTH = COLUMNWIDTH_PT * INCHES_PER_PT
+        FIG_HEIGHT = FIG_WIDTH * 0.6
+        
+        fig, axes = plt.subplots(1, 1, figsize=(FIG_WIDTH, FIG_HEIGHT))
+
+        # If the user provides a specific step (e.g. 0), use it. 
+        # Otherwise, default to the last step (prediction_length - 1)
+        if specific_step is not None:
+            step_idx = specific_step
+        else:
+            step_idx = self.future_pred - 1 
+
+        # Use testing- og validation data depending on the user specification 
+        if testVal == "test":
+            num_samples = len(self.y_test)
+            x = self.recoverX(self.dates_test[:num_samples])
+            actual = self.y_test[:num_samples, step_idx]            
+        elif testVal == "val":
+            num_samples = len(self.y_val)
+            x = self.recoverX(self.dates_val[:num_samples])
+            actual = self.y_val[:num_samples, step_idx]
+
+
+        # Compute the naive model
+        if not diffs:
+            # If using normal data, the naive model is to predict the same as the previous day. 
+            naiveModel = np.roll(actual, self.future_pred)
+            naiveModel[:self.future_pred] = actual[:self.future_pred]
+        else:
+            # If using difference data, the naive model is to predict no change
+            naiveModel = np.zeros_like(x)
+
+        # Fix x-ticks 
+        axes.xaxis.set_major_locator(mdates.AutoDateLocator(maxticks=4))
+        axes.xaxis.set_major_formatter(mdates.DateFormatter('%b %Y'))
+
+        # Plot
+        axes.plot(x, self.recoverY(actual), label="Actual", linestyle='dashed', linewidth=1)
+        axes.plot(x, self.recoverY(np.array(naiveModel)), label="Naive", linestyle='dashed', linewidth=1)
+
+        axes.set_ylabel(ylabel)
+        axes.set_xlabel(xlabel)
 
         # Plot and save
         plt.tight_layout()

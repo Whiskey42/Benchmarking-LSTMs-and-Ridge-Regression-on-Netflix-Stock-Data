@@ -42,30 +42,30 @@ Before installation, make sure you have:
 ## Folder Structure
 
 ### `data/`
-- **Purpose:** Contains all Python files with functions, as well as demonstration notebooks.
-- **You can add:** New `.py` files with functions in order to run different experiemnts.
+- **Purpose:** Contains the data used in the experiment; Netflix stock values between 2015 and 2025 in CSV format.
+- **You can add:** Other data files with the same format to predict on different time series. 
 - **Avoid:** Removing files from this folder, as they are necessary for generating results.
 
 ---
 
 #### `experimentsNotebooks`
-- **Purpose:** Contains all `.py` files with the code needed for creating a Neural Network. 
-- **You can add:** New `.py` files with new classes or functionality.
+- **Purpose:** Contains all `.ipynb` files with the code needed for creating the results.
+- **You can add:** New `.ipynb` files with further experiments.
 - **Avoid:** Removing files from this folder, as they are necessary for generating results.
 
 ---
 
 #### `models`
-- **Purpose:** Contains all `.ipynb` files showing how to do experiments with the neural networks. 
-- **You can add:** New `.ipynb` files with experiments and implementations.
-- **Avoid:** Removing files from this folder, as they are necessary for generating results.
+- **Purpose:** Contains all `.keras` files, each being a Tensorflow model for an experiment. 
+- **You can add:** New `.keras` files by running further experiments.
+- **Avoid:** Removing files if you do not wish to re-run the training of the experiments.
 
 ---
 
 #### `results`
-- **Purpose:** Contains all `.ipynb` files showing how to do experiments with the neural networks. 
-- **You can add:** New `.ipynb` files with experiments and implementations.
-- **Avoid:** Removing files from this folder, as they are necessary for generating results.
+- **Purpose:** Contains all `.pdf` files, each being one result. 
+- **You can add:** New `.pdf` files by running further experiments.
+- **Avoid:** Removing files if you do not wish to re-run the experiments.
 
 ---
 
@@ -75,7 +75,7 @@ Before installation, make sure you have:
 - **Avoid:** Leaving it outdated when major changes are made.
 ---
 
-### `A New Scope: Neural Networks with the Runge Function and MNIST.pdf`
+### `----name-----`
 - **Purpose:** The written report based on this repository
 - **You can:** Read it for a detailed explanation of the implementation and findings
 - **Avoid:** Using the contents of this file without citing it properly
@@ -83,60 +83,16 @@ Before installation, make sure you have:
 
 ## Description of Crucial Files
 ### Files in `/`
-- `Dataloader.py`- Containins the `Network` class: add layers, forward/backpropagation, training step, predict/evaluate.
-- `testModelSizeModels.py`- Implementation of the `Network` class through a minimal Iris classification demo: shows how to build, train, evaluate and plot.
-- `testWindowSizeModels.py`- Contains the `Dense` class for creating dense layers used in the neural network.
+- `Dataloader.py`- Contains the main class for loading, preprocessing and displaying data. 
+- `testModelSizeModels.py`- Helper functions for running experiments testing model size. 
+- `testWindowSizeModels.py`- Helper functions for running experiments testing window size. 
 
 
 ## Workflow
-1. Run one of the files `ExampleClassification.py` or `ExampleRungeFunction.py` to see how you can create a neural network for different purpouses.
-2. Try different optimizers and learning rates and see how this affects the results.
-3. Compare the results with Autograd by setting `model.checkWithAutograd = True`.
-4. Upload your own dataset and try to implement a neural network.
+1. Run one of the files `showcasingModel.ipynb` or `showcasingModelDiffs.ipynb` to see how to use the data loader class.
+2. Run the other notebooks to see Tensorflow implementations of LSTM networks and test different parameters.
+4. Upload your own dataset with the same format as `netflix.csv` and try to predict future values for your time series data.
 
-A Neural Network can be built in the following way:
-```python
-model = Network() # define the model
-
-# Define the layers
-layer1 = Dense((inshape1, outshape1), activation=ReLU())
-layer2 = Dense((outshape1, outshape2), activation=Sigmoid())
-...
-
-# Add layers 
-model.add(layer1)
-model.add(layer2)
-...
-
-# Define the loss and the optimizer 
-loss = MSE()
-optimizer = ADAM(learningRate, beta1, beta2)
-
-# Compile the model 
-model.compile(loss, optimizer)
-
-# To check against autograd 
-model.checkWithAutograd = False
-
-# Get information about the model
-model.summary()
-print("="*60)
-model.specifics()
-
-# Do one iteration of training 
-model.step(x_trian, y_train)
-
-# Evaluate the model
-model.evaluate(x_test, y_test)
-
-# Define classes 
-classes = [1, 2, 3]
-model.defineClasses(classes)
-
-# Use the model
-model.predict(data)
-model.predictClasses(data) # requires classes to be defined 
-```
 
 ## Authors
 Yang Liu, Max Følstad-Andersen, Hallvard Hareide & William Schjerve Moe
